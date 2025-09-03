@@ -8,24 +8,32 @@
 #include <unistd.h>
 
 typedef struct {
-    int current_ix;
-    int data_len;
-    const unsigned char *data;
+    uint64_t data;
 } ByteStream;
 
 ByteStream byte_stream;
 
+uint64_t hash(const unsigned char *s) {
+    uint64_t hash = 1469598103934665603ULL; // FNV offset basis
+    while (*s) {
+        hash ^= *s++;
+        hash *= 1099511628211ULL; // FNV prime
+    }
+    return hash;
+}
+
 void byte_stream_init(const unsigned char *data) {
-    byte_stream.current_ix = 0;
-    byte_stream.data = data;
-    byte_stream.data_len = strlen((char *)data);
+    srand(hash(data));
+    byte_stream.data = rand();
 }
 
 unsigned char byte_stream_next_byte() {
-    unsigned char next_byte = byte_stream.data[byte_stream.current_ix++];
-    if (byte_stream.current_ix == byte_stream.data_len) {
-        byte_stream.current_ix = 0;
+    if (byte_stream.data == 0) {
+        byte_stream.data = rand();
     }
+    unsigned char next_byte = byte_stream.data & 0xff;
+    byte_stream.data = byte_stream.data >> 8;
+
     return next_byte;
 }
 
