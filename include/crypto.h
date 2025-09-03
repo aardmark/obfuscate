@@ -4,6 +4,7 @@
 typedef enum {
     CRYPTO_OK = 0,
     CRYPTO_ENOENT,
+    CRYPTO_EENT,
     CRYPTO_EACCESS,
     CRYPTO_ENOTFILE,
     CRYPTO_ECREATE,

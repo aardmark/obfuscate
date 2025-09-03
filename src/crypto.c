@@ -29,6 +29,11 @@ unsigned char byte_stream_next_byte() {
     return next_byte;
 }
 
+bool exists(const char *file_path) {
+    struct stat stat_buffer;
+    return stat(file_path, &stat_buffer) == 0;
+}
+
 bool is_a_file(const char *file_path) {
     struct stat stat_buffer;
     if (stat(file_path, &stat_buffer) == -1) {
@@ -199,6 +204,11 @@ int decrypt_file(const char *file_path, char *created_file_name, const char *pas
     }
     *p = '\0';
 
+    // if we aren't overwriting the output file, make sure it doesn't exist
+    if (!overwrite && exists(created_file_name)) {
+        fclose(infile);
+        return CRYPTO_EENT;
+    }
     size_t bytes_read;
     FILE *outfile = fopen(created_file_name, "wb");
     while ((bytes_read = fread(buffer, 1, sizeof(buffer), infile)) > 0) {
@@ -210,9 +220,8 @@ int decrypt_file(const char *file_path, char *created_file_name, const char *pas
     fclose(outfile);
     fclose(infile);
 
-    if (overwrite) {
-    }
     if (delete) {
+        remove(file_path);
     }
 
     return EXIT_SUCCESS;
@@ -226,6 +235,8 @@ const char *crypto_strerror(crypto_err_t err) {
             return "Success";
         case CRYPTO_ENOENT:
             return "File does not exist";
+        case CRYPTO_EENT:
+            return "File already exists";
         case CRYPTO_EACCESS:
             return "Insufficient permissions";
         case CRYPTO_ENOTFILE:
